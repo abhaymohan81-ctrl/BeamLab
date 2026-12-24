@@ -1,0 +1,210 @@
+/*
+ * BeamLab dark-green theme.
+ * Keep this file alongside BeamLabApp.class on the classpath.
+ * Canvas graphics are styled in BeamLabApp.java, not through CSS.
+ */
+
+.root {
+    -fx-base: #202E26;
+    -fx-background: #151E19;
+    -fx-background-color: #151E19;
+    -fx-control-inner-background: #101A14;
+    -fx-accent: #107C41;
+    -fx-focus-color: #4ADE80;
+    -fx-faint-focus-color: #4ADE8022;
+    -fx-text-background-color: white;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+}
+
+/* Headings and ordinary labels. */
+.label {
+    -fx-text-fill: white;
+}
+
+.section-heading {
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+
+/* Editable values and placeholder text. */
+.text-field {
+    -fx-background-color: #101A14;
+    -fx-background-insets: 0;
+    -fx-border-color: #405C4A;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-text-fill: white;
+    -fx-prompt-text-fill: #8CA598;
+    -fx-highlight-fill: #107C41;
+    -fx-highlight-text-fill: white;
+    -fx-padding: 7px 9px;
+}
+
+.text-field:focused {
+    -fx-border-color: #4ADE80;
+}
+
+/* Action buttons, including keyboard focus and disabled states. */
+.button {
+    -fx-background-color: #107C41;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 4px;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 12px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #15934E;
+}
+
+.button:pressed {
+    -fx-background-color: #0B4F2C;
+}
+
+.button:focused {
+    -fx-border-color: #4ADE80;
+}
+
+.button:disabled {
+    -fx-background-color: #405247;
+    -fx-text-fill: #B2C3B9;
+    -fx-opacity: 1;
+    -fx-cursor: default;
+}
+
+/* Load type selector and dropdown items. */
+.combo-box-base {
+    -fx-background-color: #101A14;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4px;
+    -fx-border-color: #405C4A;
+    -fx-border-radius: 4px;
+}
+
+.combo-box-base:focused,
+.combo-box-base:showing {
+    -fx-border-color: #4ADE80;
+}
+
+.combo-box > .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-padding: 7px 9px;
+}
+
+.combo-box-base > .arrow-button > .arrow {
+    -fx-background-color: white;
+}
+
+/* Applied loads list and dropdown popup. */
+.list-view {
+    -fx-background-color: #101A14;
+    -fx-background-insets: 0;
+    -fx-border-color: #405C4A;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-padding: 2px;
+}
+
+.list-cell {
+    -fx-background-color: #101A14;
+    -fx-text-fill: white;
+    -fx-padding: 6px 8px;
+}
+
+.list-cell:filled:hover {
+    -fx-background-color: #294538;
+}
+
+.list-cell:filled:selected,
+.list-cell:filled:selected:hover {
+    -fx-background-color: #107C41;
+    -fx-text-fill: white;
+}
+
+.list-cell:empty {
+    -fx-background-color: #101A14;
+}
+
+/* Keep the original sidebar and results colors visible through scroll panes. */
+.scroll-pane,
+.scroll-pane > .viewport,
+.scroll-pane > .corner {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar {
+    -fx-background-color: #202E26;
+}
+
+.scroll-bar .track {
+    -fx-background-color: #202E26;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #405C4A;
+    -fx-background-radius: 6px;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #648570;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-background-color: #8CA598;
+}
+
+/* Confirmation dialogs (for replacing a beam that already has loads). */
+.dialog-pane {
+    -fx-base: #202E26;
+    -fx-background: #151E19;
+    -fx-background-color: #151E19;
+    -fx-text-background-color: white;
+}
+
+.dialog-pane .label {
+    -fx-text-fill: white;
+}
+
+.dialog-pane > .header-panel {
+    -fx-background-color: #0B4F2C;
+}
+/* Engineering diagram headings. */
+
+.axial-heading {
+    -fx-text-fill: #4ADE80;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.shear-heading {
+    -fx-text-fill: #2DD4BF;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.bending-heading {
+    -fx-text-fill: #60A5FA;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+/* Engineering sign-convention notes. */
+
+.diagram-note {
+    -fx-text-fill: #8CA598;
+    -fx-font-size: 11px;
+    -fx-font-style: italic;
+}
+/* Interactive section inspector. */
+.section-inspector {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
