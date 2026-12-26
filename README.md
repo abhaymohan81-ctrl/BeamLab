@@ -6,84 +6,55 @@ Developed by **Abhay Mohan**, Georgia Institute of Technology.
 
 BeamLab began as a simple statics calculator and evolved into a desktop application combining object-oriented load models, engineering calculations and custom interactive graphics.
 
+## Application Preview
 
+![BeamLab Dashboard](./screenshots/Dashboard.png)
 
-\## Application Preview
+*Interactive beam configuration, loading and structural analysis.*
 
+## Analysis and Visualization
 
+### Distributed Loading
 
-!\[BeamLab Dashboard](screenshots/dashboard.png)
+![Distributed Load](./screenshots/distributed-load.png)
 
+### Combined Loading
 
+![Combined Loading](./screenshots/combined-loading.png)
 
-\*Interactive beam configuration, loading and structural analysis.\*
+### Interactive Section Inspection
 
+![Section Inspection](./screenshots/section-inspection.png)
 
+Inspect axial force, shear force and bending moment at any position along the beam using synchronized mouse tracking.
 
-\## Analysis and Visualization
+## Engineering Verification
 
+- 485 automated backend checks passed.
+- 100 independently evaluated mixed-load beam configurations.
+- 60,300 additional successful numerical comparisons.
+- User-tested JavaFX application on Windows.
 
-
-| Distributed Loading | Combined Loading |
-
-|---|---|
-
-| !\[Distributed load](screenshots/distributed-load.png) | !\[Combined loading](screenshots/combined-loading.png) |
-
-
-
-\### Interactive Section Inspection
-
-
-
-!\[Section inspection](screenshots/section-inspection.png)
-
-
-
-Inspect axial force, shear force and bending moment at any
-
-position along the beam using synchronized mouse tracking.
-
-
-
-\## Engineering Verification
-
-
-
-\- 485 automated backend checks passed.
-
-\- 100 independently evaluated mixed-load beam configurations.
-
-\- 60,300 additional successful numerical comparisons.
-
-\- User-tested JavaFX application on Windows.
-
-
-
-BeamLab is designed for educational engineering analysis
-
-and is not certified for safety-critical structural design.
-
-
+BeamLab is designed for educational engineering analysis and is not certified for safety-critical structural design.
 
 ## Features
 
-* Horizontal, simply supported beams with a pin at A and a roller at B.
-* Two-dimensional point forces, uniform distributed loads and signed applied moments.
-* Support reactions and internal axial force, shear force and bending moment.
-* Maximum absolute internal forces and moments, including interior zero-shear extrema.
-* Live beam/load visualization and color-coded, shaded diagrams.
-* Synchronized mouse tracking and numerical section inspection.
-* Load addition/removal, input validation, keyboard shortcuts and a custom dark-green theme.
-* Static equilibrium and roller uplift checks.
+- Horizontal, simply supported beams with a pin at A and a roller at B.
+- Two-dimensional point forces, uniform distributed loads and signed applied moments.
+- Support reactions and internal axial force, shear force and bending moment.
+- Maximum absolute internal forces and moments, including interior zero-shear extrema.
+- Live beam/load visualization and color-coded, shaded diagrams.
+- Synchronized mouse tracking and numerical section inspection.
+- Load addition/removal, input validation, keyboard shortcuts and a custom dark-green theme.
+- Static equilibrium and roller uplift checks.
 
 ## Getting started
 
 ### Requirements
 
-* JDK 11 or newer (development setup: JDK 11).
-* JavaFX 17 SDK for your operating system and processor architecture.
-* Windows PowerShell for the following examples. JavaFX is not included in this source archive.
+- JDK 11 or newer (development setup: JDK 11).
+- JavaFX 17 SDK for your operating system and processor architecture.
+- Windows PowerShell for the following examples. JavaFX is not included in this source archive.
 
 Use a compatible JDK/JavaFX combination. The JavaFX SDK path must point directly to the directory containing `javafx.controls.jar`, not the Downloads folder.
 
@@ -95,8 +66,8 @@ Open PowerShell in the project folder containing the nine Java files and `beamla
 java -version
 javac -version
 
-$FX = "C:\\path\\to\\javafx-sdk-17\\lib"
-Test-Path "$FX\\javafx.controls.jar"
+$FX = "C:\path\to\javafx-sdk-17\lib"
+Test-Path "$FX\javafx.controls.jar"
 
 javac -encoding UTF-8 --module-path "$FX" --add-modules javafx.controls BeamLabApp.java Beam.java BeamSolver.java Load.java PointLoad.java MomentLoad.java DistributedLoad.java DiagramPoint.java Main.java
 
@@ -131,31 +102,31 @@ Positive x is rightward, positive y upward, and positive rotations counterclockw
 
 Create a 20 m beam and apply a 5 kN/m uniformly distributed load from `start` to `end` at `down` (270 degrees).
 
-|Quantity|Expected result|
-|-|-:|
-|Horizontal reaction|0 kN|
-|Vertical reaction at A|50 kN|
-|Vertical reaction at B|50 kN|
-|Maximum absolute shear|50 kN|
-|Zero-shear position|10 m|
-|Maximum bending moment|250 kN·m at 10 m|
+| Quantity | Expected result |
+|---|---:|
+| Horizontal reaction | 0 kN |
+| Vertical reaction at A | 50 kN |
+| Vertical reaction at B | 50 kN |
+| Maximum absolute shear | 50 kN |
+| Zero-shear position | 10 m |
+| Maximum bending moment | 250 kN·m at 10 m |
 
 The axial diagram is zero, the shear diagram is linear, and the bending diagram is parabolic.
 
 ## Architecture
 
-|File|Responsibility|
-|-|-|
-|`Beam.java`|Geometry, validated load collection and resultant totals|
-|`Load.java`|Abstract load interface and shared direction calculations|
-|`PointLoad.java`|Concentrated 2D forces|
-|`MomentLoad.java`|Concentrated couples|
-|`DistributedLoad.java`|Uniform load resultants, including partial loaded lengths|
-|`BeamSolver.java`|Reactions, section equilibrium, extrema and diagram data|
-|`DiagramPoint.java`|Immutable diagram coordinates|
-|`BeamLabApp.java`|JavaFX UI, input handling, drawing and section inspection|
-|`Main.java`|Standalone backend regression test harness|
-|`beamlab.css`|Dark-green visual theme|
+| File | Responsibility |
+|---|---|
+| `Beam.java` | Geometry, validated load collection and resultant totals |
+| `Load.java` | Abstract load interface and shared direction calculations |
+| `PointLoad.java` | Concentrated 2D forces |
+| `MomentLoad.java` | Concentrated couples |
+| `DistributedLoad.java` | Uniform load resultants, including partial loaded lengths |
+| `BeamSolver.java` | Reactions, section equilibrium, extrema and diagram data |
+| `DiagramPoint.java` | Immutable diagram coordinates |
+| `BeamLabApp.java` | JavaFX UI, input handling, drawing and section inspection |
+| `Main.java` | Standalone backend regression test harness |
+| `beamlab.css` | Dark-green visual theme |
 
 The model uses SI base force and moment units (N, N·m, N/m); the UI converts to kN-based display units. The solver uses polymorphic load contributions and evaluates critical positions plus zero-shear intersections. The bending diagram uses sampled coordinates; the section inspector evaluates the equations directly.
 
@@ -167,9 +138,8 @@ Results are not certified for safety-critical structural design and should be in
 
 ## Roadmap
 
-* Complete Windows smoke testing and publish a source-release tag.
-* Package a portable Windows desktop application.
-* Save and reopen beam configurations.
-* Export numerical results and diagrams.
-* Explore additional supports and stress/deflection analysis.
-
+- Complete Windows smoke testing and publish a source-release tag.
+- Package a portable Windows desktop application.
+- Save and reopen beam configurations.
+- Export numerical results and diagrams.
+- Explore additional supports and stress/deflection analysis.
