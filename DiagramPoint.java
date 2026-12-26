@@ -14,6 +14,7 @@ public class DiagramPoint {
      *
      * @param position the position along the beam in meters
      * @param value the internal force or bending moment
+     * @throws IllegalArgumentException if the coordinates are invalid
      */
     public DiagramPoint(double position, double value) {
         if (!Double.isFinite(position) || position < 0

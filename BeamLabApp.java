@@ -1,4 +1,5 @@
 import java.net.URL;
+import java.util.ArrayList;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -15,17 +16,16 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.ArcType;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
-import java.util.ArrayList;
-import javafx.scene.layout.StackPane;
-import javafx.scene.input.KeyCode;
 
 /**
  * JavaFX interface for BeamLab, a two-dimensional structural analysis tool.
@@ -54,18 +54,18 @@ public class BeamLabApp extends Application {
     private static final Color BEAM_COLOR = Color.WHITE;
     private static final double DIAGRAM_ZERO_TOLERANCE = 1e-9;
     private static final Color AXIAL_DIAGRAM_COLOR =
-        Color.web("#4ADE80");
-        private static final Color TRACKING_LINE_COLOR =
-        Color.WHITE;
+            Color.web("#4ADE80");
+    private static final Color TRACKING_LINE_COLOR =
+            Color.WHITE;
 
-private static final Color SHEAR_DIAGRAM_COLOR =
-        Color.web("#2DD4BF");
+    private static final Color SHEAR_DIAGRAM_COLOR =
+            Color.web("#2DD4BF");
 
-private static final Color BENDING_DIAGRAM_COLOR =
-        Color.web("#60A5FA");
+    private static final Color BENDING_DIAGRAM_COLOR =
+            Color.web("#60A5FA");
 
-private static final Color AXIS_COLOR =
-        Color.web("#8CA598");
+    private static final Color AXIS_COLOR =
+            Color.web("#8CA598");
 
     private static final Color POINT_LOAD_COLOR =
             Color.web("#FF7777");
@@ -95,12 +95,12 @@ private static final Color AXIS_COLOR =
     private Label upliftResult;
 
     // Transparent overlays for interactive section inspection.
-private Canvas axialTrackingCanvas;
-private Canvas shearTrackingCanvas;
-private Canvas bendingTrackingCanvas;
+    private Canvas axialTrackingCanvas;
+    private Canvas shearTrackingCanvas;
+    private Canvas bendingTrackingCanvas;
 
-// Displays engineering values at the inspected section.
-private Label sectionResult;
+    // Displays engineering values at the inspected section.
+    private Label sectionResult;
 
     // Applied loads.
     private ListView<String> appliedLoadsList;
@@ -108,9 +108,9 @@ private Label sectionResult;
     // Canvas for beam visualization.
     private Canvas beamCanvas;
     // Canvases for internal force and moment diagrams.
-private Canvas axialCanvas;
-private Canvas shearCanvas;
-private Canvas bendingCanvas;
+    private Canvas axialCanvas;
+    private Canvas shearCanvas;
+    private Canvas bendingCanvas;
 
     /**
      * Builds the application window, initializes all controls and registers
@@ -127,16 +127,16 @@ private Canvas bendingCanvas;
         shearCanvas = new Canvas(700, 180);
         bendingCanvas = new Canvas(700, 180);
         axialTrackingCanvas = new Canvas(
-        axialCanvas.getWidth(),
-        axialCanvas.getHeight());
+                axialCanvas.getWidth(),
+                axialCanvas.getHeight());
 
         shearTrackingCanvas = new Canvas(
-        shearCanvas.getWidth(),
-        shearCanvas.getHeight());
+                shearCanvas.getWidth(),
+                shearCanvas.getHeight());
 
         bendingTrackingCanvas = new Canvas(
-        bendingCanvas.getWidth(),
-        bendingCanvas.getHeight());
+                bendingCanvas.getWidth(),
+                bendingCanvas.getHeight());
         // Stage 1: Create the header.
         HBox header = new HBox(15);
 
@@ -183,7 +183,6 @@ private Canvas bendingCanvas;
         TextField positionInput = new TextField();
         positionInput.setPromptText("Distance, start, middle or end");
 
-
         // Shared angle input.
         Label angleLabel = new Label("Angle (degrees):");
 
@@ -206,8 +205,7 @@ private Canvas bendingCanvas;
         Label startLabel = new Label("Start Position (m):");
 
         TextField startInput = new TextField();
-                startInput.setPromptText("Distance or start");
-
+        startInput.setPromptText("Distance or start");
 
         Label endLabel = new Label("End Position (m):");
 
@@ -262,24 +260,22 @@ private Canvas bendingCanvas;
 
         Label visualization = new Label("Beam Visualization");
         Label reactions = new Label("Support Reactions");
-        // Diagram headings currently display numerical maxima.
-        // Plotting the full diagrams is a later UI milestone.
-       Label axial = new Label("Axial Force Diagram (kN)");
-       Label axialNote = new Label(
-        "Positive: Tension | Negative: Compression");
+        // Diagram headings, sign conventions, plots and numerical maxima.
+        Label axial = new Label("Axial Force Diagram (kN)");
+        Label axialNote = new Label(
+                "Positive: Tension | Negative: Compression");
 
-Label shearNote = new Label(
-        "Positive shear acts downward on the left section's cut face.");
+        Label shear = new Label("Shear Force Diagram (kN)");
+        Label shearNote = new Label(
+                "Positive shear acts downward on the left section's cut face.");
 
-Label bendingNote = new Label(
-        "Positive: Sagging | Negative: Hogging");
+        Label bending = new Label("Bending Moment Diagram (kN·m)");
+        Label bendingNote = new Label(
+                "Positive: Sagging | Negative: Hogging");
 
-Label shear = new Label("Shear Force Diagram (kN)");
-
-Label bending = new Label("Bending Moment Diagram (kN·m)");
-axialNote.setWrapText(true);
-shearNote.setWrapText(true);
-bendingNote.setWrapText(true);
+        axialNote.setWrapText(true);
+        shearNote.setWrapText(true);
+        bendingNote.setWrapText(true);
         Label structuralChecks = new Label("Structural Checks");
 
         this.beamLengthResult = new Label("No beam created");
@@ -307,41 +303,41 @@ bendingNote.setWrapText(true);
         VBox shearSection = new VBox(5);
         VBox bendingSection = new VBox(5);
 
-axialSection.getChildren().addAll(
-        axial,
-        axialNote,
-        createDiagramStack(axialCanvas, axialTrackingCanvas),
-        this.maxAxialResult);
+        axialSection.getChildren().addAll(
+                axial,
+                axialNote,
+                createDiagramStack(axialCanvas, axialTrackingCanvas),
+                this.maxAxialResult);
 
-shearSection.getChildren().addAll(
-        shear,
-        shearNote,
-        createDiagramStack(shearCanvas, shearTrackingCanvas),
-        this.maxShearResult);
+        shearSection.getChildren().addAll(
+                shear,
+                shearNote,
+                createDiagramStack(shearCanvas, shearTrackingCanvas),
+                this.maxShearResult);
 
-bendingSection.getChildren().addAll(
-        bending,
-        bendingNote,
-        createDiagramStack(bendingCanvas, bendingTrackingCanvas),
-        this.maxBendingResult);
+        bendingSection.getChildren().addAll(
+                bending,
+                bendingNote,
+                createDiagramStack(bendingCanvas, bendingTrackingCanvas),
+                this.maxBendingResult);
 
-       results.getChildren().addAll(
-        visualization,
-        beamCanvas,
-        this.beamLengthResult,
+        results.getChildren().addAll(
+                visualization,
+                beamCanvas,
+                this.beamLengthResult,
 
-        reactions,
-        this.axResult,
-        this.ayResult,
-        this.byResult,
+                reactions,
+                this.axResult,
+                this.ayResult,
+                this.byResult,
 
-        axialSection,
-        shearSection,
-        bendingSection,
+                axialSection,
+                shearSection,
+                bendingSection,
 
-        structuralChecks,
-        this.equilibriumResult,
-        this.upliftResult);
+                structuralChecks,
+                this.equilibriumResult,
+                this.upliftResult);
 
         results.setPadding(new Insets(15));
 
@@ -350,14 +346,13 @@ bendingSection.getChildren().addAll(
 
         Label status = new Label("Status: Ready");
         this.sectionResult = new Label(
-        "Move the mouse over a diagram to inspect a section.");
+                "Move the mouse over a diagram to inspect a section.");
 
         sectionResult.setWrapText(true);
         sectionResult.getStyleClass().add("section-inspector");
 
-        statusBar.getChildren().add(sectionResult);
-
-        statusBar.getChildren().add(status);
+        status.setWrapText(true);
+        statusBar.getChildren().addAll(sectionResult, status);
         statusBar.setPadding(new Insets(10));
         statusBar.setAlignment(Pos.CENTER_LEFT);
 
@@ -414,22 +409,21 @@ bendingSection.getChildren().addAll(
             }
         });
         // Allow keyboard submission of load parameters.
-magnitudeInput.setOnAction(event -> addLoadButton.fire());
+        magnitudeInput.setOnAction(event -> addLoadButton.fire());
 
-positionInput.setOnAction(event -> addLoadButton.fire());
+        positionInput.setOnAction(event -> addLoadButton.fire());
 
-angleInput.setOnAction(event -> addLoadButton.fire());
+        angleInput.setOnAction(event -> addLoadButton.fire());
 
-momentInput.setOnAction(event -> addLoadButton.fire());
+        momentInput.setOnAction(event -> addLoadButton.fire());
 
-intensityInput.setOnAction(event -> addLoadButton.fire());
+        intensityInput.setOnAction(event -> addLoadButton.fire());
 
-startInput.setOnAction(event -> addLoadButton.fire());
+        startInput.setOnAction(event -> addLoadButton.fire());
 
-endInput.setOnAction(event -> addLoadButton.fire());
+        endInput.setOnAction(event -> addLoadButton.fire());
 
-lengthInput.setOnAction(event -> createBeamButton.fire());
-
+        lengthInput.setOnAction(event -> createBeamButton.fire());
 
         // Load type selection event handler.
         loadTypeInput.setOnAction(event -> {
@@ -446,14 +440,14 @@ lengthInput.setOnAction(event -> createBeamButton.fire());
                         positionInput,
                         angleLabel,
                         angleInput);
-                        focusInput(magnitudeInput);
+                focusInput(magnitudeInput);
             } else if ("Applied Moment".equals(selectedType)) {
                 loadFields.getChildren().addAll(
                         momentLabel,
                         momentInput,
                         positionLabel,
                         positionInput);
-                        focusInput(momentInput);
+                focusInput(momentInput);
             } else if ("Uniform Distributed Load".equals(selectedType)) {
                 loadFields.getChildren().addAll(
                         intensityLabel,
@@ -464,7 +458,7 @@ lengthInput.setOnAction(event -> createBeamButton.fire());
                         endInput,
                         angleLabel,
                         angleInput);
-                        focusInput(intensityInput);
+                focusInput(intensityInput);
             }
         });
 
@@ -539,20 +533,20 @@ lengthInput.setOnAction(event -> createBeamButton.fire());
                 // Prepare the appropriate field for the next load.
                 switch (selectedType) {
 
-                case "Point Load":
-                focusInput(magnitudeInput);
-                break;
+                    case "Point Load":
+                        focusInput(magnitudeInput);
+                        break;
 
-                case "Applied Moment":
-                focusInput(momentInput);
-                break;
+                    case "Applied Moment":
+                        focusInput(momentInput);
+                        break;
 
-                case "Uniform Distributed Load":
-                focusInput(intensityInput);
-                break;
+                    case "Uniform Distributed Load":
+                        focusInput(intensityInput);
+                        break;
 
-                default:
-                break;
+                    default:
+                        break;
                 }
             } catch (NumberFormatException e) {
                 status.setText(
@@ -590,34 +584,33 @@ lengthInput.setOnAction(event -> createBeamButton.fire());
         });
 
         // Allow keyboard removal of a selected load.
-appliedLoadsList.setOnKeyPressed(event -> {
+        appliedLoadsList.setOnKeyPressed(event -> {
 
-    if (event.getCode() == KeyCode.DELETE) {
+            if (event.getCode() == KeyCode.DELETE) {
 
-        if (appliedLoadsList.getSelectionModel()
-                .getSelectedItem() != null) {
+                if (appliedLoadsList.getSelectionModel()
+                        .getSelectedItem() != null) {
 
-            removeLoadButton.fire();
-            event.consume();
-        }
-    }
-});
-
+                    removeLoadButton.fire();
+                    event.consume();
+                }
+            }
+        });
 
         // Enable removal only while a valid list item is selected.
         this.appliedLoadsList.getSelectionModel()
                 .selectedIndexProperty()
                 .addListener((observable, oldValue, newValue) -> {
-                    removeLoadButton.setDisable(newValue.intValue() == -1);
-                });
+            removeLoadButton.setDisable(newValue.intValue() == -1);
+        });
         registerMouseTracking(axialCanvas);
         registerMouseTracking(shearCanvas);
         registerMouseTracking(bendingCanvas);
 
         // Stage 7: Apply styling.
         axial.setTextFill(AXIAL_DIAGRAM_COLOR);
-shear.setTextFill(SHEAR_DIAGRAM_COLOR);
-bending.setTextFill(BENDING_DIAGRAM_COLOR);
+        shear.setTextFill(SHEAR_DIAGRAM_COLOR);
+        bending.setTextFill(BENDING_DIAGRAM_COLOR);
         root.setStyle("-fx-background-color: #151E19;");
 
         header.setStyle("-fx-background-color: #107C41;");
@@ -650,11 +643,8 @@ bending.setTextFill(BENDING_DIAGRAM_COLOR);
         visualization.setStyle("-fx-font-weight: bold;");
         reactions.getStyleClass().add("section-heading");
         reactions.setStyle("-fx-font-weight: bold;");
-        axial.getStyleClass().add("section-heading");
         axial.setStyle("-fx-font-weight: bold;");
-        shear.getStyleClass().add("section-heading");
         shear.setStyle("-fx-font-weight: bold;");
-        bending.getStyleClass().add("section-heading");
         bending.setStyle("-fx-font-weight: bold;");
         structuralChecks.getStyleClass().add("section-heading");
         structuralChecks.setStyle("-fx-font-weight: bold;");
@@ -741,23 +731,23 @@ bending.setTextFill(BENDING_DIAGRAM_COLOR);
             this.maxBendingResult.setText(String.format(
                     "Maximum bending moment: %.2f kN·m",
                     cleanValue(maxBendingKNm)));
-        drawDiagram(
-        axialCanvas,
-        solver.generateAxialDiagram(),
-        AXIAL_DIAGRAM_COLOR,
-        "kN");
+            drawDiagram(
+                    axialCanvas,
+                    solver.generateAxialDiagram(),
+                    AXIAL_DIAGRAM_COLOR,
+                    "kN");
 
-        drawDiagram(
-        shearCanvas,
-        solver.generateShearDiagram(),
-        SHEAR_DIAGRAM_COLOR,
-        "kN");
+            drawDiagram(
+                    shearCanvas,
+                    solver.generateShearDiagram(),
+                    SHEAR_DIAGRAM_COLOR,
+                    "kN");
 
-        drawDiagram(
-        bendingCanvas,
-        solver.generateBendingMomentDiagram(),
-        BENDING_DIAGRAM_COLOR,
-        "kN·m");
+            drawDiagram(
+                    bendingCanvas,
+                    solver.generateBendingMomentDiagram(),
+                    BENDING_DIAGRAM_COLOR,
+                    "kN·m");
 
             // Check equilibrium.
             if (solver.checkEquilibrium()) {
@@ -791,15 +781,12 @@ bending.setTextFill(BENDING_DIAGRAM_COLOR);
         } else {
             // Reset results when no beam exists.
             this.beamLengthResult.setText("No beam created");
-            
-                axialCanvas.getGraphicsContext2D().clearRect(
-        0, 0, axialCanvas.getWidth(), axialCanvas.getHeight());
 
-shearCanvas.getGraphicsContext2D().clearRect(
-        0, 0, shearCanvas.getWidth(), shearCanvas.getHeight());
+            clearCanvas(axialCanvas);
 
-bendingCanvas.getGraphicsContext2D().clearRect(
-        0, 0, bendingCanvas.getWidth(), bendingCanvas.getHeight());
+            clearCanvas(shearCanvas);
+
+            clearCanvas(bendingCanvas);
 
             this.axResult.setText("Ax: -- kN");
             this.ayResult.setText("Ay: -- kN");
@@ -959,15 +946,15 @@ bendingCanvas.getGraphicsContext2D().clearRect(
     }
 
     /**
- * Focuses the specified input field and selects its contents
- * to allow immediate entry of a new value.
- *
- * @param field the text field to focus
- */
-private void focusInput(TextField field) {
-    field.requestFocus();
-    field.selectAll();
-}
+     * Focuses the specified input field and selects its contents
+     * to allow immediate entry of a new value.
+     *
+     * @param field the text field to focus
+     */
+    private void focusInput(TextField field) {
+        field.requestFocus();
+        field.selectAll();
+    }
 
     /**
      * Converts a position along the beam into a horizontal canvas coordinate.
@@ -1240,563 +1227,561 @@ private void focusInput(TextField field) {
                 load.getMagnitude() / NEWTONS_PER_KILONEWTON), labelX, labelY);
     }
 
- /**
- * Draws an internal force or bending moment diagram using
- * automatically scaled engineering data.
- *
- * @param canvas the canvas on which to draw the diagram
- * @param points the ordered diagram coordinates
- * @param diagramColor the color of the diagram
- * @param unit the engineering unit used for display labels
- */
-private void drawDiagram(Canvas canvas,
-                         ArrayList<DiagramPoint> points,
-                         Color diagramColor,
-                         String unit) {
+    /**
+     * Draws an internal force or bending moment diagram using
+     * automatically scaled engineering data.
+     *
+     * @param canvas the canvas on which to draw the diagram
+     * @param points the ordered diagram coordinates
+     * @param diagramColor the color of the diagram
+     * @param unit the engineering unit used for display labels
+     */
+    private void drawDiagram(Canvas canvas,
+            ArrayList<DiagramPoint> points,
+            Color diagramColor,
+            String unit) {
 
-    // Stage 1: Clear the canvas and validate the data.
-    GraphicsContext gc = canvas.getGraphicsContext2D();
+        // Stage 1: Clear the canvas and validate the data.
+        GraphicsContext gc = canvas.getGraphicsContext2D();
 
-    gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
+        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-    if (this.beam == null || points == null || points.isEmpty()) {
-        return;
-    }
+        if (this.beam == null || points == null || points.isEmpty()) {
+            return;
+        }
 
-    // Stage 2: Determine the diagram magnitude and extrema.
-double maxValue = 0;
+        // Stage 2: Determine the diagram magnitude and extrema.
+        double maxValue = 0;
 
-DiagramPoint maximumPoint = points.get(0);
-DiagramPoint minimumPoint = points.get(0);
+        DiagramPoint maximumPoint = points.get(0);
+        DiagramPoint minimumPoint = points.get(0);
 
-for (DiagramPoint point : points) {
+        for (DiagramPoint point : points) {
 
-    maxValue = Math.max(maxValue, Math.abs(point.getValue()));
+            maxValue = Math.max(maxValue, Math.abs(point.getValue()));
 
-    if (point.getValue() > maximumPoint.getValue()) {
-        maximumPoint = point;
-    }
+            if (point.getValue() > maximumPoint.getValue()) {
+                maximumPoint = point;
+            }
 
-    if (point.getValue() < minimumPoint.getValue()) {
-        minimumPoint = point;
-    }
-}
+            if (point.getValue() < minimumPoint.getValue()) {
+                minimumPoint = point;
+            }
+        }
 
-// Prevent division by zero for an unloaded diagram.
+        // Prevent division by zero for an unloaded diagram.
         boolean zeroDiagram =
-        maxValue < DIAGRAM_ZERO_TOLERANCE;
+                maxValue < DIAGRAM_ZERO_TOLERANCE;
 
-if (zeroDiagram) {
-    maxValue = 1.0;
-}
+        if (zeroDiagram) {
+            maxValue = 1.0;
+        }
 
-    // Stage 3: Calculate drawing boundaries and scales.
-double verticalPadding = DIAGRAM_VERTICAL_PADDING;
-    double startX = BEAM_PADDING;
-    double endX = canvas.getWidth() - BEAM_PADDING;
-    double zeroY = canvas.getHeight() / 2.0;
+        // Stage 3: Calculate drawing boundaries and scales.
+        double verticalPadding = DIAGRAM_VERTICAL_PADDING;
+        double startX = BEAM_PADDING;
+        double endX = canvas.getWidth() - BEAM_PADDING;
+        double zeroY = canvas.getHeight() / 2.0;
 
-    double horizontalScale =
-            (endX - startX) / beam.getLength();
+        double horizontalScale =
+                (endX - startX) / beam.getLength();
 
-    double verticalScale =
-            (canvas.getHeight() - 2 * verticalPadding)
-                    / (2 * maxValue);
+        double verticalScale =
+                (canvas.getHeight() - 2 * verticalPadding)
+                / (2 * maxValue);
 
-    // Stage 4: Draw the axes.
-    gc.setStroke(AXIS_COLOR);
-    gc.setLineWidth(1);
+        // Stage 4: Draw the axes.
+        gc.setStroke(AXIS_COLOR);
+        gc.setLineWidth(1);
 
-    gc.strokeLine(startX, zeroY, endX, zeroY);
+        gc.strokeLine(startX, zeroY, endX, zeroY);
 
-    gc.strokeLine(
-            startX, verticalPadding,
-            startX, canvas.getHeight() - verticalPadding);
+        gc.strokeLine(
+                startX, verticalPadding,
+                startX, canvas.getHeight() - verticalPadding);
 
-        // Shade the area between the diagram and the zero axis.
-gc.save();
+        // Stage 5: Shade the area between the diagram and the zero axis.
+        gc.save();
 
-gc.setFill(diagramColor);
-gc.setGlobalAlpha(0.2);
+        gc.setFill(diagramColor);
+        gc.setGlobalAlpha(0.2);
 
-for (int i = 1; i < points.size(); i++) {
-
-    DiagramPoint previousPoint = points.get(i - 1);
-    DiagramPoint currentPoint = points.get(i);
-
-    double x1 = startX
-            + previousPoint.getPosition() * horizontalScale;
-
-    double x2 = startX
-            + currentPoint.getPosition() * horizontalScale;
-
-    double v1 = previousPoint.getValue();
-    double v2 = currentPoint.getValue();
-
-    double y1 = zeroY - v1 * verticalScale;
-    double y2 = zeroY - v2 * verticalScale;
-
-    // Vertical discontinuities have no area.
-    if (x1 == x2) {
-        continue;
-    }
-
-    // Check whether the segment crosses the zero axis.
-    if ((v1 > 0 && v2 < 0) || (v1 < 0 && v2 > 0)) {
-
-        double crossingX =
-                x1 - v1 * (x2 - x1) / (v2 - v1);
-
-        // Shade the first triangle.
-        gc.fillPolygon(
-                new double[]{x1, x1, crossingX},
-                new double[]{zeroY, y1, zeroY},
-                3);
-
-        // Shade the second triangle.
-        gc.fillPolygon(
-                new double[]{crossingX, x2, x2},
-                new double[]{zeroY, y2, zeroY},
-                3);
-
-    } else {
-
-        // Shade the entire segment using a quadrilateral.
-        gc.fillPolygon(
-                new double[]{x1, x1, x2, x2},
-                new double[]{zeroY, y1, y2, zeroY},
-                4);
-    }
-}
-
-gc.restore();
-
-    // Stage 5: Plot and connect the diagram points.
-    gc.setStroke(diagramColor);
-    gc.setFill(diagramColor);
-    gc.setLineWidth(2);
-
-    for (int i = 0; i < points.size(); i++) {
-
-        DiagramPoint point = points.get(i);
-
-        double x = startX
-                + point.getPosition() * horizontalScale;
-
-        double y = zeroY
-                - point.getValue() * verticalScale;
-
-        if (i > 0) {
+        for (int i = 1; i < points.size(); i++) {
 
             DiagramPoint previousPoint = points.get(i - 1);
+            DiagramPoint currentPoint = points.get(i);
 
-            double prevX = startX
+            double x1 = startX
                     + previousPoint.getPosition() * horizontalScale;
 
-            double prevY = zeroY
-                    - previousPoint.getValue() * verticalScale;
+            double x2 = startX
+                    + currentPoint.getPosition() * horizontalScale;
 
-            gc.strokeLine(prevX, prevY, x, y);
+            double v1 = previousPoint.getValue();
+            double v2 = currentPoint.getValue();
+
+            double y1 = zeroY - v1 * verticalScale;
+            double y2 = zeroY - v2 * verticalScale;
+
+            // Vertical discontinuities have no area.
+            if (x1 == x2) {
+                continue;
+            }
+
+            // Check whether the segment crosses the zero axis.
+            if ((v1 > 0 && v2 < 0) || (v1 < 0 && v2 > 0)) {
+
+                double crossingX =
+                        x1 - v1 * (x2 - x1) / (v2 - v1);
+
+                // Shade the first triangle.
+                gc.fillPolygon(
+                        new double[]{x1, x1, crossingX},
+                        new double[]{zeroY, y1, zeroY},
+                        3);
+
+                // Shade the second triangle.
+                gc.fillPolygon(
+                        new double[]{crossingX, x2, x2},
+                        new double[]{zeroY, y2, zeroY},
+                        3);
+
+            } else {
+
+                // Shade the entire segment using a quadrilateral.
+                gc.fillPolygon(
+                        new double[]{x1, x1, x2, x2},
+                        new double[]{zeroY, y1, y2, zeroY},
+                        4);
+            }
         }
-    }
 
+        gc.restore();
 
-    // Stage 7: Add value and position labels.
-    int divisions = 5;
+        // Stage 6: Plot and connect the diagram points.
+        gc.setStroke(diagramColor);
+        gc.setFill(diagramColor);
+        gc.setLineWidth(2);
 
-gc.setFill(AXIS_COLOR);
-gc.setTextAlign(TextAlignment.CENTER);
+        for (int i = 0; i < points.size(); i++) {
 
-for (int i = 0; i <= divisions; i++) {
+            DiagramPoint point = points.get(i);
 
-    double position =
-            beam.getLength() * i / divisions;
+            double x = startX
+                    + point.getPosition() * horizontalScale;
 
-    double x =
-            startX + position * horizontalScale;
+            double y = zeroY
+                    - point.getValue() * verticalScale;
 
-    gc.fillText(
-            String.format("%.2f", position),
-            x,
-            canvas.getHeight() - 24);
-}
+            if (i > 0) {
 
-gc.setTextAlign(TextAlignment.RIGHT);
+                DiagramPoint previousPoint = points.get(i - 1);
 
-if (zeroDiagram) {
+                double prevX = startX
+                        + previousPoint.getPosition() * horizontalScale;
 
-    gc.fillText("0.00", startX - 8, zeroY + 4);
+                double prevY = zeroY
+                        - previousPoint.getValue() * verticalScale;
 
-} else {
+                gc.strokeLine(prevX, prevY, x, y);
+            }
+        }
 
-    for (int i = -2; i <= 2; i++) {
+        // Stage 7: Add value and position labels.
+        int divisions = 5;
 
-        double value = maxValue * i / 2.0;
-        double y = zeroY - value * verticalScale;
+        gc.setFill(AXIS_COLOR);
+        gc.setTextAlign(TextAlignment.CENTER);
+
+        for (int i = 0; i <= divisions; i++) {
+
+            double position =
+                    beam.getLength() * i / divisions;
+
+            double x =
+                    startX + position * horizontalScale;
+
+            gc.fillText(
+                    String.format("%.2f", position),
+                    x,
+                    canvas.getHeight() - 24);
+        }
+
+        gc.setTextAlign(TextAlignment.RIGHT);
+
+        if (zeroDiagram) {
+
+            gc.fillText("0.00", startX - 8, zeroY + 4);
+
+        } else {
+
+            for (int i = -2; i <= 2; i++) {
+
+                double value = maxValue * i / 2.0;
+                double y = zeroY - value * verticalScale;
+
+                gc.fillText(
+                        String.format("%.2f",
+                        value / NEWTONS_PER_KILONEWTON),
+                        startX - 8,
+                        y + 4);
+            }
+        }
+
+        if (maximumPoint.getValue() > DIAGRAM_ZERO_TOLERANCE) {
+            drawDiagramLabel(gc, maximumPoint, startX,
+                    zeroY, horizontalScale, verticalScale,
+                    diagramColor, unit);
+        }
+
+        if (minimumPoint.getValue() < -DIAGRAM_ZERO_TOLERANCE) {
+            drawDiagramLabel(gc, minimumPoint, startX,
+                    zeroY, horizontalScale, verticalScale,
+                    diagramColor, unit);
+        }
+        gc.setFill(AXIS_COLOR);
+        gc.setTextAlign(TextAlignment.CENTER);
 
         gc.fillText(
-                String.format("%.2f",
-                        value / NEWTONS_PER_KILONEWTON),
-                startX - 8,
-                y + 4);
+                "Position along beam (m)",
+                (startX + endX) / 2.0,
+                canvas.getHeight() - 5);
+
     }
-}
 
-if (maximumPoint.getValue() > DIAGRAM_ZERO_TOLERANCE) {
-    drawDiagramLabel(gc, maximumPoint, startX,
-            zeroY, horizontalScale, verticalScale,
-            diagramColor, unit);
-}
-
-if (minimumPoint.getValue() < -DIAGRAM_ZERO_TOLERANCE) {
-    drawDiagramLabel(gc, minimumPoint, startX,
-            zeroY, horizontalScale, verticalScale,
-            diagramColor, unit);
-}
-gc.setFill(AXIS_COLOR);
-gc.setTextAlign(TextAlignment.CENTER);
-
-gc.fillText(
-        "Position along beam (m)",
-        (startX + endX) / 2.0,
-        canvas.getHeight() - 5);
-
-                         }
-
-private double pixelToPosition(
-        Canvas canvas, double mouseX) {
+    /**
+     * Converts a horizontal canvas pixel to a beam position, clamped to the span.
+     *
+     * @param canvas the diagram canvas being inspected
+     * @param mouseX the horizontal mouse coordinate in pixels
+     * @return the position along the beam in meters
+     * @throws IllegalStateException if no beam exists
+     */
+    private double pixelToPosition(
+            Canvas canvas, double mouseX) {
         if (beam == null) {
-    throw new IllegalStateException("No beam has been created.");
-}
-
-    // Calculate the available plotting width.
-    double plottingWidth = canvas.getWidth() - 2 * BEAM_PADDING;
-
-    // Calculate the horizontal scale.
-    double horizontalScale = plottingWidth / beam.getLength();
-
-    // Convert the pixel coordinate to meters.
-    double position = (mouseX - BEAM_PADDING) / horizontalScale;
-
-    // Restrict the position to the beam boundaries.
-    position = Math.max(0, Math.min(beam.getLength(), position));
-
-    // Return the engineering position.
-        return position;
-}
-
-/**
- * Interprets a numerical angle or a directional keyword.
- *
- * @param input the angle or direction entered by the user
- * @return the normalized angle in degrees
- * @throws IllegalArgumentException if the input is invalid
- */
-/**
- * Interprets a numerical angle or directional keyword.
- * Normalizes the resulting angle to the range [0, 360).
- *
- * @param input the angle or direction entered by the user
- * @return the normalized angle in degrees
- * @throws IllegalArgumentException if the input is invalid
- */
-private double parseAngle(String input) {
-
-    String value = input.trim();
-
-    double angle;
-
-    // Interpret directional keywords.
-    if (value.equalsIgnoreCase("up")) {
-        angle = 90.0;
-    } else if (value.equalsIgnoreCase("down")) {
-        angle = 270.0;
-    } else if (value.equalsIgnoreCase("left")) {
-        angle = 180.0;
-    } else if (value.equalsIgnoreCase("right")) {
-        angle = 0.0;
-    } else {
-
-        // Parse numerical input.
-        try {
-            angle = Double.parseDouble(value);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(
-                    "Invalid angle input: " + input);
+            throw new IllegalStateException("No beam has been created.");
         }
+
+        // Calculate the available plotting width.
+        double plottingWidth = canvas.getWidth() - 2 * BEAM_PADDING;
+
+        // Calculate the horizontal scale.
+        double horizontalScale = plottingWidth / beam.getLength();
+
+        // Convert the pixel coordinate to meters.
+        double position = (mouseX - BEAM_PADDING) / horizontalScale;
+
+        // Restrict the position to the beam boundaries.
+        position = Math.max(0, Math.min(beam.getLength(), position));
+
+        // Return the engineering position.
+        return position;
     }
 
-    // Reject non-finite numerical values.
-    if (!Double.isFinite(angle)) {
-        throw new IllegalArgumentException(
-                "Angle must be a finite number.");
+    /**
+     * Interprets a numerical angle or directional keyword.
+     * Normalizes the resulting angle to the range [0, 360).
+     *
+     * @param input the angle or direction entered by the user
+     * @return the normalized angle in degrees
+     * @throws IllegalArgumentException if the input is invalid
+     */
+    private double parseAngle(String input) {
+
+        String value = input.trim();
+
+        double angle;
+
+        // Interpret directional keywords.
+        if (value.equalsIgnoreCase("up")) {
+            angle = 90.0;
+        } else if (value.equalsIgnoreCase("down")) {
+            angle = 270.0;
+        } else if (value.equalsIgnoreCase("left")) {
+            angle = 180.0;
+        } else if (value.equalsIgnoreCase("right")) {
+            angle = 0.0;
+        } else {
+
+            // Parse numerical input.
+            try {
+                angle = Double.parseDouble(value);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException(
+                        "Invalid angle input: " + input);
+            }
+        }
+
+        // Reject non-finite numerical values.
+        if (!Double.isFinite(angle)) {
+            throw new IllegalArgumentException(
+                    "Angle must be a finite number.");
+        }
+
+        // Normalize the angle and return the result.
+        return Load.normalizeAngle(angle);
     }
+    /**
+     * Updates the interactive section inspector using the exact
+     * internal forces calculated at the specified beam position.
+     *
+     * @param position the section position in meters
+     */
+    private void updateSectionInspection(double position) {
 
-    // Normalize the angle and return the result.
-    return ((angle % 360) + 360) % 360;
-}
-/**
- * Updates the interactive section inspector using the exact
- * internal forces calculated at the specified beam position.
- *
- * @param position the section position in meters
- */
-private void updateSectionInspection(double position) {
-
-    if (this.beam == null) {
-        return;
-    }
-
-    BeamSolver solver = new BeamSolver(this.beam);
-
-    // Calculate internal forces in display units.
-    double axialForceKN =
-            solver.calculateAxialForce(position)
-                    / NEWTONS_PER_KILONEWTON;
-
-    double shearForceKN =
-            solver.calculateShearForce(position)
-                    / NEWTONS_PER_KILONEWTON;
-
-    double bendingMomentKNm =
-            solver.calculateBendingMoment(position)
-                    / NEWTONS_PER_KILONEWTON;
-
-    // Synchronize the tracking lines across all three diagrams.
-    drawTrackingLine(axialTrackingCanvas, position);
-    drawTrackingLine(shearTrackingCanvas, position);
-    drawTrackingLine(bendingTrackingCanvas, position);
-
-    // Display the exact engineering values.
-    sectionResult.setText(String.format(
-            "Position: %.2f m | Axial: %+.2f kN | "
-                    + "Shear: %+.2f kN | Moment: %+.2f kN·m",
-            position,
-            cleanValue(axialForceKN),
-            cleanValue(shearForceKN),
-            cleanValue(bendingMomentKNm)));
-}
-
-/**
- * Draws a vertical tracking line at the specified beam position
- * on a transparent diagram overlay.
- *
- * @param overlay the transparent tracking canvas
- * @param position the section position in meters
- */
-private void drawTrackingLine(Canvas overlay,
-                              double position) {
-
-    GraphicsContext gc = overlay.getGraphicsContext2D();
-
-    // Remove the previous tracking line.
-    gc.clearRect(
-            0, 0, overlay.getWidth(), overlay.getHeight());
-
-    if (this.beam == null) {
-        return;
-    }
-
-    // Convert the engineering position into a pixel coordinate.
-    double x = positionToPixel(
-            position,
-            BEAM_PADDING,
-            overlay.getWidth() - BEAM_PADDING);
-
-    // Configure the tracking line's appearance.
-    gc.save();
-
-    gc.setStroke(TRACKING_LINE_COLOR);
-    gc.setLineWidth(1.0);
-    gc.setGlobalAlpha(0.8);
-    gc.setLineDashes(5.0, 5.0);
-
-    // Restrict the line to the diagram's plotting area.
-    gc.strokeLine(
-            x, DIAGRAM_VERTICAL_PADDING,
-            x, overlay.getHeight() - DIAGRAM_VERTICAL_PADDING);
-
-    gc.restore();
-}
-
-
-/**
- * Annotates a significant diagram point with a colored marker
- * and its signed engineering value.
- *
- * @param gc the graphics context used to draw the annotation
- * @param point the diagram point to annotate
- * @param startX the horizontal pixel coordinate of support A
- * @param zeroY the vertical coordinate of the zero axis
- * @param horizontalScale the horizontal scale in pixels per meter
- * @param verticalScale the vertical scale in pixels per engineering unit
- * @param diagramColor the color of the annotation
- * @param unit the displayed unit of force or moment
- */
-private void drawDiagramLabel(
-        GraphicsContext gc,
-        DiagramPoint point,
-        double startX,
-        double zeroY,
-        double horizontalScale,
-        double verticalScale,
-        Color diagramColor,
-        String unit) {
-
-    // Convert engineering coordinates to canvas coordinates.
-    double x = startX + point.getPosition() * horizontalScale;
-    double y = zeroY - point.getValue() * verticalScale;
-
-    gc.save();
-    gc.setFill(diagramColor);
-
-    // Adjust horizontal alignment near the beam endpoints.
-    double positionRatio =
-            point.getPosition() / beam.getLength();
-
-    if (positionRatio < 0.1) {
-        gc.setTextAlign(TextAlignment.LEFT);
-    } else if (positionRatio > 0.9) {
-        gc.setTextAlign(TextAlignment.RIGHT);
-    } else {
-        gc.setTextAlign(TextAlignment.CENTER);
-    }
-
-    // Position the label above positive values
-    // and below negative values.
-    double labelY;
-
-    if (point.getValue() > 0) {
-        labelY = y - 10;
-    } else {
-        labelY = y + 15;
-    }
-
-    // Draw a marker at the significant point.
-    gc.fillOval(x - 3, y - 3, 6, 6);
-
-    // Display the signed value in kN or kN·m.
-    gc.fillText(
-            String.format("%+.2f %s",
-                    point.getValue() / NEWTONS_PER_KILONEWTON,
-                    unit),
-            x, labelY);
-
-    gc.restore();
-}
-
-/**
- * Converts a position input into a distance along the beam.
- * Accepts numerical values and predefined position keywords.
- *
- * @param input the position entered by the user
- * @return the position in meters
- * @throws IllegalArgumentException if the input is invalid
- */
-private double parsePosition(String input) {
-
-    if (this.beam == null) {
-        throw new IllegalArgumentException(
-                "Create a beam first.");
-    }
-
-    String value = input.trim();
-
-    double position;
-
-    if (value.equalsIgnoreCase("start")) {
-        position = 0.0;
-
-    } else if (value.equalsIgnoreCase("end")) {
-        position = beam.getLength();
-
-    } else if (value.equalsIgnoreCase("middle")) {
-        position = beam.getLength() / 2.0;
-
-    } else {
-        position = Double.parseDouble(value);
-    }
-
-    if (!Double.isFinite(position)
-            || position < 0
-            || position > beam.getLength()) {
-
-        throw new IllegalArgumentException(
-                "Position must be within the beam length.");
-    }
-
-    return position;
-}
-
-/**
- * Clears all section-tracking overlays and resets
- * the interactive section inspector.
- */
-private void clearSectionInspection() {
-
-    clearCanvas(axialTrackingCanvas);
-    clearCanvas(shearTrackingCanvas);
-    clearCanvas(bendingTrackingCanvas);
-
-    sectionResult.setText(
-            "Move the mouse over a diagram to inspect a section.");
-}
-
-/**
- * Places a transparent tracking canvas over a diagram canvas.
- *
- * @param diagram the canvas containing the engineering diagram
- * @param overlay the transparent mouse-tracking canvas
- * @return the layered diagram container
- */
-private StackPane createDiagramStack(
-        Canvas diagram, Canvas overlay) {
-
-    overlay.setMouseTransparent(true);
-
-    StackPane stack = new StackPane(diagram, overlay);
-
-    stack.setAlignment(Pos.TOP_LEFT);
-
-    return stack;
-}   
-/**
- * Removes all existing graphics from the specified canvas.
- *
- * @param canvas the canvas to clear
- */
-private void clearCanvas(Canvas canvas) {
-    GraphicsContext gc = canvas.getGraphicsContext2D();
-
-    gc.clearRect(
-            0, 0, canvas.getWidth(), canvas.getHeight());
-}
-/**
- * Registers mouse movement and exit handlers for a diagram.
- *
- * @param canvas the diagram canvas to monitor
- */
-private void registerMouseTracking(Canvas canvas) {
-
-    canvas.setOnMouseMoved(event -> {
-
-        // Prevent inspection before a beam has been created.
         if (this.beam == null) {
             return;
         }
 
-        double position = pixelToPosition(
-                canvas, event.getX());
+        BeamSolver solver = new BeamSolver(this.beam);
 
-        updateSectionInspection(position);
-    });
+        // Calculate internal forces in display units.
+        double axialForceKN =
+                solver.calculateAxialForce(position)
+                / NEWTONS_PER_KILONEWTON;
 
-    // Reset the inspector when the mouse leaves the diagram.
-    canvas.setOnMouseExited(event -> {
-        clearSectionInspection();
-    });
-}
+        double shearForceKN =
+                solver.calculateShearForce(position)
+                / NEWTONS_PER_KILONEWTON;
 
+        double bendingMomentKNm =
+                solver.calculateBendingMoment(position)
+                / NEWTONS_PER_KILONEWTON;
+
+        // Synchronize the tracking lines across all three diagrams.
+        drawTrackingLine(axialTrackingCanvas, position);
+        drawTrackingLine(shearTrackingCanvas, position);
+        drawTrackingLine(bendingTrackingCanvas, position);
+
+        // Display the exact engineering values.
+        sectionResult.setText(String.format(
+                "Position: %.2f m | Axial: %+.2f kN | "
+                + "Shear: %+.2f kN | Moment: %+.2f kN·m",
+                position,
+                cleanValue(axialForceKN),
+                cleanValue(shearForceKN),
+                cleanValue(bendingMomentKNm)));
+    }
+
+    /**
+     * Draws a vertical tracking line at the specified beam position
+     * on a transparent diagram overlay.
+     *
+     * @param overlay the transparent tracking canvas
+     * @param position the section position in meters
+     */
+    private void drawTrackingLine(Canvas overlay,
+            double position) {
+
+        GraphicsContext gc = overlay.getGraphicsContext2D();
+
+        // Remove the previous tracking line.
+        gc.clearRect(
+                0, 0, overlay.getWidth(), overlay.getHeight());
+
+        if (this.beam == null) {
+            return;
+        }
+
+        // Convert the engineering position into a pixel coordinate.
+        double x = positionToPixel(
+                position,
+                BEAM_PADDING,
+                overlay.getWidth() - BEAM_PADDING);
+
+        // Configure the tracking line's appearance.
+        gc.save();
+
+        gc.setStroke(TRACKING_LINE_COLOR);
+        gc.setLineWidth(1.0);
+        gc.setGlobalAlpha(0.8);
+        gc.setLineDashes(5.0, 5.0);
+
+        // Restrict the line to the diagram's plotting area.
+        gc.strokeLine(
+                x, DIAGRAM_VERTICAL_PADDING,
+                x, overlay.getHeight() - DIAGRAM_VERTICAL_PADDING);
+
+        gc.restore();
+    }
+
+    /**
+     * Annotates a significant diagram point with a colored marker
+     * and its signed engineering value.
+     *
+     * @param gc the graphics context used to draw the annotation
+     * @param point the diagram point to annotate
+     * @param startX the horizontal pixel coordinate of support A
+     * @param zeroY the vertical coordinate of the zero axis
+     * @param horizontalScale the horizontal scale in pixels per meter
+     * @param verticalScale the vertical scale in pixels per engineering unit
+     * @param diagramColor the color of the annotation
+     * @param unit the displayed unit of force or moment
+     */
+    private void drawDiagramLabel(
+            GraphicsContext gc,
+            DiagramPoint point,
+            double startX,
+            double zeroY,
+            double horizontalScale,
+            double verticalScale,
+            Color diagramColor,
+            String unit) {
+
+        // Convert engineering coordinates to canvas coordinates.
+        double x = startX + point.getPosition() * horizontalScale;
+        double y = zeroY - point.getValue() * verticalScale;
+
+        gc.save();
+        gc.setFill(diagramColor);
+
+        // Adjust horizontal alignment near the beam endpoints.
+        double positionRatio =
+                point.getPosition() / beam.getLength();
+
+        if (positionRatio < 0.1) {
+            gc.setTextAlign(TextAlignment.LEFT);
+        } else if (positionRatio > 0.9) {
+            gc.setTextAlign(TextAlignment.RIGHT);
+        } else {
+            gc.setTextAlign(TextAlignment.CENTER);
+        }
+
+        // Position the label above positive values
+        // and below negative values.
+        double labelY;
+
+        if (point.getValue() > 0) {
+            labelY = y - 10;
+        } else {
+            labelY = y + 15;
+        }
+
+        // Draw a marker at the significant point.
+        gc.fillOval(x - 3, y - 3, 6, 6);
+
+        // Display the signed value in kN or kN·m.
+        gc.fillText(
+                String.format("%+.2f %s",
+                point.getValue() / NEWTONS_PER_KILONEWTON,
+                unit),
+                x, labelY);
+
+        gc.restore();
+    }
+
+    /**
+     * Converts a position input into a distance along the beam.
+     * Accepts numerical values and predefined position keywords.
+     *
+     * @param input the position entered by the user
+     * @return the position in meters
+     * @throws IllegalArgumentException if the input is invalid
+     */
+    private double parsePosition(String input) {
+
+        if (this.beam == null) {
+            throw new IllegalArgumentException(
+                    "Create a beam first.");
+        }
+
+        String value = input.trim();
+
+        double position;
+
+        if (value.equalsIgnoreCase("start")) {
+            position = 0.0;
+
+        } else if (value.equalsIgnoreCase("end")) {
+            position = beam.getLength();
+
+        } else if (value.equalsIgnoreCase("middle")) {
+            position = beam.getLength() / 2.0;
+
+        } else {
+            position = Double.parseDouble(value);
+        }
+
+        if (!Double.isFinite(position)
+                || position < 0
+                || position > beam.getLength()) {
+
+            throw new IllegalArgumentException(
+                    "Position must be within the beam length.");
+        }
+
+        return position;
+    }
+
+    /**
+     * Clears all section-tracking overlays and resets
+     * the interactive section inspector.
+     */
+    private void clearSectionInspection() {
+
+        clearCanvas(axialTrackingCanvas);
+        clearCanvas(shearTrackingCanvas);
+        clearCanvas(bendingTrackingCanvas);
+
+        sectionResult.setText(
+                "Move the mouse over a diagram to inspect a section.");
+    }
+
+    /**
+     * Places a transparent tracking canvas over a diagram canvas.
+     *
+     * @param diagram the canvas containing the engineering diagram
+     * @param overlay the transparent mouse-tracking canvas
+     * @return the layered diagram container
+     */
+    private StackPane createDiagramStack(
+            Canvas diagram, Canvas overlay) {
+
+        overlay.setMouseTransparent(true);
+
+        StackPane stack = new StackPane(diagram, overlay);
+
+        stack.setAlignment(Pos.TOP_LEFT);
+
+        return stack;
+    }
+    /**
+     * Removes all existing graphics from the specified canvas.
+     *
+     * @param canvas the canvas to clear
+     */
+    private void clearCanvas(Canvas canvas) {
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+
+        gc.clearRect(
+                0, 0, canvas.getWidth(), canvas.getHeight());
+    }
+    /**
+     * Registers mouse movement and exit handlers for a diagram.
+     *
+     * @param canvas the diagram canvas to monitor
+     */
+    private void registerMouseTracking(Canvas canvas) {
+
+        canvas.setOnMouseMoved(event -> {
+
+            // Prevent inspection before a beam has been created.
+            if (this.beam == null) {
+                return;
+            }
+
+            double position = pixelToPosition(
+                    canvas, event.getX());
+
+            updateSectionInspection(position);
+        });
+
+        // Reset the inspector when the mouse leaves the diagram.
+        canvas.setOnMouseExited(event -> {
+            clearSectionInspection();
+        });
+    }
 
     /**
      * Launches the JavaFX application.

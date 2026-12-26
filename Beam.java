@@ -41,7 +41,7 @@ public class Beam {
      *
      * @param load the load to be added
      * @throws IllegalArgumentException if the load is null or
-     *                                  positioned outside the beam
+     *                                  positioned outside the beam, or if resultants overflow
      */
     public void addLoad(Load load) {
         if (load == null) {
@@ -55,6 +55,18 @@ public class Beam {
                 || start < 0 || end > length || start > end) {
             throw new IllegalArgumentException(
                     "Load must be within the beam length.");
+        }
+
+        // Reject loads whose individual or combined resultants overflow double.
+        // Validate before mutating the list, so previously valid loads remain intact.
+        if (!Double.isFinite(load.getForceX())
+                || !Double.isFinite(load.getForceY())
+                || !Double.isFinite(load.getMomentAboutA())
+                || !Double.isFinite(getTotalForceX() + load.getForceX())
+                || !Double.isFinite(getTotalForceY() + load.getForceY())
+                || !Double.isFinite(getTotalMomentAboutA() + load.getMomentAboutA())) {
+            throw new IllegalArgumentException(
+                    "Load resultants exceed the numerical range.");
         }
 
         loads.add(load);
@@ -115,35 +127,35 @@ public class Beam {
         return moment;
     }
 
-/**
- * Removes the load at the specified index.
- *
- * @param index the index of the load to remove
- * @throws IllegalArgumentException if the index is invalid
- */
-public void removeLoad(int index) {
-    if (index < 0 || index >= this.loads.size()) {
-        throw new IllegalArgumentException(
-                "Invalid load index.");
+    /**
+     * Removes the load at the specified index.
+     *
+     * @param index the index of the load to remove
+     * @throws IllegalArgumentException if the index is invalid
+     */
+    public void removeLoad(int index) {
+        if (index < 0 || index >= this.loads.size()) {
+            throw new IllegalArgumentException(
+                    "Invalid load index.");
+        }
+
+        this.loads.remove(index);
     }
 
-    this.loads.remove(index);
-}
+    /**
+     * Removes all loads from the beam.
+     */
+    public void clearLoads() {
+        this.loads.clear();
+    }
 
-/**
- * Removes all loads from the beam.
- */
-public void clearLoads() {
-    this.loads.clear();
-}
-
-/**
- * Returns the number of loads applied to the beam.
- *
- * @return the number of applied loads
- */
-public int getLoadCount() {
-    return this.loads.size();
-}
+    /**
+     * Returns the number of loads applied to the beam.
+     *
+     * @return the number of applied loads
+     */
+    public int getLoadCount() {
+        return this.loads.size();
+    }
 
 }

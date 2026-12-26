@@ -20,7 +20,7 @@ public class DistributedLoad extends Load {
      * @throws IllegalArgumentException if any parameter is invalid
      */
     public DistributedLoad(double intensity, double startPosition,
-                           double endPosition, double angle) {
+            double endPosition, double angle) {
         if (!Double.isFinite(intensity)
                 || !Double.isFinite(startPosition)
                 || !Double.isFinite(endPosition)
@@ -47,7 +47,7 @@ public class DistributedLoad extends Load {
         this.intensity = intensity;
         this.startPosition = startPosition;
         this.endPosition = endPosition;
-        this.angle = ((angle % 360) + 360) % 360;
+        this.angle = normalizeAngle(angle);
     }
 
     /**
@@ -96,8 +96,7 @@ public class DistributedLoad extends Load {
     @Override
     public double getForceX() {
         double length = endPosition - startPosition;
-        return intensity * length
-                * Math.cos(Math.toRadians(angle));
+        return intensity * directionX(angle) * length;
     }
 
     /**
@@ -108,8 +107,7 @@ public class DistributedLoad extends Load {
     @Override
     public double getForceY() {
         double length = endPosition - startPosition;
-        return intensity * length
-                * Math.sin(Math.toRadians(angle));
+        return intensity * directionY(angle) * length;
     }
 
     /**
@@ -119,7 +117,7 @@ public class DistributedLoad extends Load {
      */
     @Override
     public double getMomentAboutA() {
-        double centroid = (startPosition + endPosition) / 2.0;
+        double centroid = startPosition + (endPosition - startPosition) / 2.0;
         return getForceY() * centroid;
     }
 
@@ -143,8 +141,7 @@ public class DistributedLoad extends Load {
     @Override
     public double getForceXBefore(double position) {
         double length = getLoadedLengthBefore(position);
-        return intensity * length
-                * Math.cos(Math.toRadians(angle));
+        return intensity * directionX(angle) * length;
     }
 
     /**
@@ -156,8 +153,7 @@ public class DistributedLoad extends Load {
     @Override
     public double getForceYBefore(double position) {
         double length = getLoadedLengthBefore(position);
-        return intensity * length
-                * Math.sin(Math.toRadians(angle));
+        return intensity * directionY(angle) * length;
     }
 
     /**

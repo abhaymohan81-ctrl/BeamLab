@@ -35,7 +35,7 @@ public class PointLoad extends Load {
 
         this.magnitude = magnitude;
         this.position = position;
-        this.angle = ((angle % 360) + 360) % 360;
+        this.angle = normalizeAngle(angle);
     }
 
     /**
@@ -72,7 +72,7 @@ public class PointLoad extends Load {
      */
     @Override
     public double getForceX() {
-        return magnitude * Math.cos(Math.toRadians(angle));
+        return magnitude * directionX(angle);
     }
 
     /**
@@ -82,7 +82,7 @@ public class PointLoad extends Load {
      */
     @Override
     public double getForceY() {
-        return magnitude * Math.sin(Math.toRadians(angle));
+        return magnitude * directionY(angle);
     }
 
     /**

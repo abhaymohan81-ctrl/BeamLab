@@ -1,4 +1,3 @@
-
 import java.util.ArrayList;
 import java.util.Collections;
 
@@ -79,7 +78,7 @@ public class BeamSolver {
      * @throws IllegalArgumentException if the position is invalid
      */
     public double calculateAxialForce(double position,
-                                      boolean includeAtCut) {
+            boolean includeAtCut) {
         validatePosition(position);
 
         double axialLoads = 0;
@@ -115,7 +114,7 @@ public class BeamSolver {
      * @throws IllegalArgumentException if the position is invalid
      */
     public double calculateShearForce(double position,
-                                      boolean includeAtCut) {
+            boolean includeAtCut) {
         validatePosition(position);
 
         double shearForce = 0;
@@ -151,7 +150,7 @@ public class BeamSolver {
      * @throws IllegalArgumentException if the position is invalid
      */
     public double calculateBendingMoment(double position,
-                                         boolean includeAtCut) {
+            boolean includeAtCut) {
         validatePosition(position);
 
         double externalMoment = 0;
@@ -176,7 +175,7 @@ public class BeamSolver {
      * @return whether the load should be evaluated
      */
     private boolean isLoadIncluded(Load load, double position,
-                                   boolean includeAtCut) {
+            boolean includeAtCut) {
         boolean isConcentrated =
                 load.getStartPosition() == load.getEndPosition();
 
@@ -253,268 +252,274 @@ public class BeamSolver {
         return criticalPositions;
     }
     /**
- * Calculates the isolated zero-shear positions strictly between
- * consecutive critical positions along the beam.
- * Intervals with constant zero shear are excluded.
- *
- * @return the list of interior zero-shear positions in meters
- */
-public ArrayList<Double> getZeroShearPositions() {
-    ArrayList<Double> zeroShearPositions = new ArrayList<>();
-    ArrayList<Double> criticalPositions = getCriticalPositions();
+     * Calculates the isolated zero-shear positions strictly between
+     * consecutive critical positions along the beam.
+     * Intervals with constant zero shear are excluded.
+     *
+     * @return the list of interior zero-shear positions in meters
+     */
+    public ArrayList<Double> getZeroShearPositions() {
+        ArrayList<Double> zeroShearPositions = new ArrayList<>();
+        ArrayList<Double> criticalPositions = getCriticalPositions();
 
-    for (int i = 0; i < criticalPositions.size() - 1; i++) {
-        double x1 = criticalPositions.get(i);
-        double x2 = criticalPositions.get(i + 1);
+        for (int i = 0; i < criticalPositions.size() - 1; i++) {
+            double x1 = criticalPositions.get(i);
+            double x2 = criticalPositions.get(i + 1);
 
-        double v1 = calculateShearForce(x1, true);
-        double v2 = calculateShearForce(x2, false);
+            double v1 = calculateShearForce(x1, true);
+            double v2 = calculateShearForce(x2, false);
 
-        if ((v1 > 0 && v2 < 0) || (v1 < 0 && v2 > 0)) {
-            double zeroShearPosition =
-                    x1 - v1 * (x2 - x1) / (v2 - v1);
+            if ((v1 > 0 && v2 < 0) || (v1 < 0 && v2 > 0)) {
+                // Scale the endpoint magnitudes before interpolation to avoid
+                // overflow when the opposite-signed values are very large.
+                double scale = Math.max(Math.abs(v1), Math.abs(v2));
+                double left = Math.abs(v1) / scale;
+                double right = Math.abs(v2) / scale;
+                double zeroShearPosition = x1 + (x2 - x1) * left / (left + right);
 
-            zeroShearPositions.add(zeroShearPosition);
+                // Rounding can place a root at an existing critical position.
+                if (zeroShearPosition > x1 && zeroShearPosition < x2) {
+                    zeroShearPositions.add(zeroShearPosition);
+                }
+            }
         }
-    }
 
-    return zeroShearPositions;
-}
+        return zeroShearPositions;
+    }
     /**
- * Calculates the maximum absolute internal axial force
- * along the beam.
- *
- * @return the maximum axial force magnitude in newtons
- */
-public double calculateMaxAxialForce() {
-    ArrayList<Double> criticalPositions = getCriticalPositions();
+     * Calculates the maximum absolute internal axial force
+     * along the beam.
+     *
+     * @return the maximum axial force magnitude in newtons
+     */
+    public double calculateMaxAxialForce() {
+        ArrayList<Double> criticalPositions = getCriticalPositions();
 
-    double maxAxialForce = 0;
+        double maxAxialForce = 0;
 
-    for (double position : criticalPositions) {
-        double leftAxialForce =
-                Math.abs(calculateAxialForce(position, false));
+        for (double position : criticalPositions) {
+            double leftAxialForce =
+                    Math.abs(calculateAxialForce(position, false));
 
-        double rightAxialForce =
-                Math.abs(calculateAxialForce(position, true));
+            double rightAxialForce =
+                    Math.abs(calculateAxialForce(position, true));
 
-        if (leftAxialForce > maxAxialForce) {
-            maxAxialForce = leftAxialForce;
+            if (leftAxialForce > maxAxialForce) {
+                maxAxialForce = leftAxialForce;
+            }
+
+            if (rightAxialForce > maxAxialForce) {
+                maxAxialForce = rightAxialForce;
+            }
         }
 
-        if (rightAxialForce > maxAxialForce) {
-            maxAxialForce = rightAxialForce;
-        }
+        return maxAxialForce;
     }
-
-    return maxAxialForce;
-}
     /**
- * Calculates the maximum absolute internal shear force
- * along the beam.
- *
- * @return the maximum shear force magnitude in newtons
- */
-public double calculateMaxShearForce() {
-    ArrayList<Double> criticalPositions = getCriticalPositions();
+     * Calculates the maximum absolute internal shear force
+     * along the beam.
+     *
+     * @return the maximum shear force magnitude in newtons
+     */
+    public double calculateMaxShearForce() {
+        ArrayList<Double> criticalPositions = getCriticalPositions();
 
-    double maxShearForce = 0;
+        double maxShearForce = 0;
 
-    for (double position : criticalPositions) {
-        double leftShearForce =
-                Math.abs(calculateShearForce(position, false));
+        for (double position : criticalPositions) {
+            double leftShearForce =
+                    Math.abs(calculateShearForce(position, false));
 
-        double rightShearForce =
-                Math.abs(calculateShearForce(position, true));
+            double rightShearForce =
+                    Math.abs(calculateShearForce(position, true));
 
-        if (leftShearForce > maxShearForce) {
-            maxShearForce = leftShearForce;
+            if (leftShearForce > maxShearForce) {
+                maxShearForce = leftShearForce;
+            }
+
+            if (rightShearForce > maxShearForce) {
+                maxShearForce = rightShearForce;
+            }
         }
 
-        if (rightShearForce > maxShearForce) {
-            maxShearForce = rightShearForce;
-        }
+        return maxShearForce;
     }
+    /**
+     * Calculates the maximum absolute internal bending moment
+     * along the beam by evaluating critical positions and
+     * interior zero-shear positions.
+     *
+     * @return the maximum bending moment magnitude in newton-meters
+     */
+    public double calculateMaxBendingMoment() {
+        ArrayList<Double> criticalPositions = getCriticalPositions();
+        ArrayList<Double> zeroShearPositions = getZeroShearPositions();
 
-    return maxShearForce;
-}
-/**
- * Calculates the maximum absolute internal bending moment
- * along the beam by evaluating critical positions and
- * interior zero-shear positions.
- *
- * @return the maximum bending moment magnitude in newton-meters
- */
-public double calculateMaxBendingMoment() {
-    ArrayList<Double> criticalPositions = getCriticalPositions();
-    ArrayList<Double> zeroShearPositions = getZeroShearPositions();
+        double maxBendingMoment = 0;
 
-    double maxBendingMoment = 0;
+        for (double position : criticalPositions) {
+            double bendingMomentLeft =
+                    Math.abs(calculateBendingMoment(position, false));
 
-    for (double position : criticalPositions) {
-        double bendingMomentLeft =
-                Math.abs(calculateBendingMoment(position, false));
+            double bendingMomentRight =
+                    Math.abs(calculateBendingMoment(position, true));
 
-        double bendingMomentRight =
-                Math.abs(calculateBendingMoment(position, true));
+            if (bendingMomentLeft > maxBendingMoment) {
+                maxBendingMoment = bendingMomentLeft;
+            }
 
-        if (bendingMomentLeft > maxBendingMoment) {
-            maxBendingMoment = bendingMomentLeft;
+            if (bendingMomentRight > maxBendingMoment) {
+                maxBendingMoment = bendingMomentRight;
+            }
         }
 
-        if (bendingMomentRight > maxBendingMoment) {
-            maxBendingMoment = bendingMomentRight;
+        for (double position : zeroShearPositions) {
+            double bendingMoment =
+                    Math.abs(calculateBendingMoment(position));
+
+            if (bendingMoment > maxBendingMoment) {
+                maxBendingMoment = bendingMoment;
+            }
         }
+
+        return maxBendingMoment;
     }
+    /**
+     * Checks whether the calculated support reactions satisfy
+     * horizontal, vertical and rotational equilibrium.
+     *
+     * @return true if all equilibrium residuals are within
+     *         the specified tolerance
+     */
+    public boolean checkEquilibrium() {
+        double tolerance = 1e-6;
 
-    for (double position : zeroShearPositions) {
-        double bendingMoment =
-                Math.abs(calculateBendingMoment(position));
+        double horizontalResidual = calculateReactionAx()
+                + beam.getTotalForceX();
 
-        if (bendingMoment > maxBendingMoment) {
-            maxBendingMoment = bendingMoment;
-        }
+        double verticalResidual = calculateReactionAy()
+                + calculateReactionBy() + beam.getTotalForceY();
+
+        double momentResidual = calculateReactionBy()
+                * beam.getLength() + beam.getTotalMomentAboutA();
+
+        return Math.abs(horizontalResidual) <= tolerance
+                && Math.abs(verticalResidual) <= tolerance
+                && Math.abs(momentResidual) <= tolerance;
     }
-
-    return maxBendingMoment;
-}
-/**
- * Checks whether the calculated support reactions satisfy
- * horizontal, vertical and rotational equilibrium.
- *
- * @return true if all equilibrium residuals are within
- *         the specified tolerance
- */
-public boolean checkEquilibrium() {
-    double tolerance = 1e-6;
-
-    double horizontalResidual = calculateReactionAx()
-            + beam.getTotalForceX();
-
-    double verticalResidual = calculateReactionAy()
-            + calculateReactionBy() + beam.getTotalForceY();
-
-    double momentResidual = calculateReactionBy()
-            * beam.getLength() + beam.getTotalMomentAboutA();
-
-    return Math.abs(horizontalResidual) <= tolerance
-            && Math.abs(verticalResidual) <= tolerance
-            && Math.abs(momentResidual) <= tolerance;
-}
-/**
- * Determines whether the unrestrained roller support
- * at B experiences a predicted uplift condition.
- *
- * @return true if the vertical reaction at B is
- *         significantly negative
- */
-public boolean hasSupportUplift() {
-    return calculateReactionBy() < -1e-6;
-}
-/**
- * Generates the coordinates of the axial force diagram,
- * preserving discontinuities at critical positions.
- *
- * @return the ordered list of axial force diagram points
- */
-public ArrayList<DiagramPoint> generateAxialDiagram() {
-    ArrayList<Double> criticalPositions = getCriticalPositions();
-    ArrayList<DiagramPoint> diagramPoints = new ArrayList<>();
-
-    for (double position : criticalPositions) {
-        double axialForceLeft = calculateAxialForce(position, false);
-        double axialForceRight = calculateAxialForce(position, true);
-
-        diagramPoints.add(new DiagramPoint(position, axialForceLeft));
-
-        if (axialForceLeft != axialForceRight) {
-            diagramPoints.add(new DiagramPoint(position, axialForceRight));
-        }
+    /**
+     * Determines whether the unrestrained roller support
+     * at B experiences a predicted uplift condition.
+     *
+     * @return true if the vertical reaction at B is
+     *         significantly negative
+     */
+    public boolean hasSupportUplift() {
+        return calculateReactionBy() < -1e-6;
     }
+    /**
+     * Generates the coordinates of the axial force diagram,
+     * preserving discontinuities at critical positions.
+     *
+     * @return the ordered list of axial force diagram points
+     */
+    public ArrayList<DiagramPoint> generateAxialDiagram() {
+        ArrayList<Double> criticalPositions = getCriticalPositions();
+        ArrayList<DiagramPoint> diagramPoints = new ArrayList<>();
 
-    return diagramPoints;
-}
-/**
- * Generates the coordinates of the shear force diagram,
- * preserving discontinuities at critical positions.
- *
- * @return the ordered list of shear force diagram points
- */
-public ArrayList<DiagramPoint> generateShearDiagram() {
-    ArrayList<Double> criticalPositions = getCriticalPositions();
-    ArrayList<DiagramPoint> diagramPoints = new ArrayList<>();
+        for (double position : criticalPositions) {
+            double axialForceLeft = calculateAxialForce(position, false);
+            double axialForceRight = calculateAxialForce(position, true);
 
-    for (double position : criticalPositions) {
-        double shearForceLeft = calculateShearForce(position, false);
-        double shearForceRight = calculateShearForce(position, true);
+            diagramPoints.add(new DiagramPoint(position, axialForceLeft));
 
-        diagramPoints.add(new DiagramPoint(position, shearForceLeft));
-
-        if (shearForceLeft != shearForceRight) {
-            diagramPoints.add(new DiagramPoint(position, shearForceRight));
+            if (axialForceLeft != axialForceRight) {
+                diagramPoints.add(new DiagramPoint(position, axialForceRight));
+            }
         }
+
+        return diagramPoints;
     }
+    /**
+     * Generates the coordinates of the shear force diagram,
+     * preserving discontinuities at critical positions.
+     *
+     * @return the ordered list of shear force diagram points
+     */
+    public ArrayList<DiagramPoint> generateShearDiagram() {
+        ArrayList<Double> criticalPositions = getCriticalPositions();
+        ArrayList<DiagramPoint> diagramPoints = new ArrayList<>();
 
-    return diagramPoints;
-}
-/**
- * Generates the coordinates of the bending moment diagram,
- * including intermediate sampling positions, analytical
- * zero-shear positions and discontinuities at critical positions.
- *
- * @return the ordered list of bending moment diagram points
- */
-public ArrayList<DiagramPoint> generateBendingMomentDiagram() {
-    ArrayList<Double> criticalPositions = getCriticalPositions();
-    ArrayList<Double> zeroShearPositions = getZeroShearPositions();
-    ArrayList<Double> samplingPositions = new ArrayList<>();
-    ArrayList<DiagramPoint> diagramPoints = new ArrayList<>();
+        for (double position : criticalPositions) {
+            double shearForceLeft = calculateShearForce(position, false);
+            double shearForceRight = calculateShearForce(position, true);
 
-    int subdivisions = 20;
+            diagramPoints.add(new DiagramPoint(position, shearForceLeft));
 
-    // Add critical and analytical zero-shear positions.
-    samplingPositions.addAll(criticalPositions);
-    samplingPositions.addAll(zeroShearPositions);
-
-    // Generate intermediate sampling positions.
-    for (int i = 0; i < criticalPositions.size() - 1; i++) {
-        double x1 = criticalPositions.get(i);
-        double x2 = criticalPositions.get(i + 1);
-
-        for (int j = 1; j < subdivisions; j++) {
-            double fraction = (double) j / subdivisions;
-            double intermediatePosition = x1 + fraction * (x2 - x1);
-            samplingPositions.add(intermediatePosition);
+            if (shearForceLeft != shearForceRight) {
+                diagramPoints.add(new DiagramPoint(position, shearForceRight));
+            }
         }
+
+        return diagramPoints;
     }
+    /**
+     * Generates the coordinates of the bending moment diagram,
+     * including intermediate sampling positions, analytical
+     * zero-shear positions and discontinuities at critical positions.
+     *
+     * @return the ordered list of bending moment diagram points
+     */
+    public ArrayList<DiagramPoint> generateBendingMomentDiagram() {
+        ArrayList<Double> criticalPositions = getCriticalPositions();
+        ArrayList<Double> zeroShearPositions = getZeroShearPositions();
+        ArrayList<Double> samplingPositions = new ArrayList<>();
+        ArrayList<DiagramPoint> diagramPoints = new ArrayList<>();
 
-    // Sort the sampling positions.
-    Collections.sort(samplingPositions);
+        int subdivisions = 20;
 
-    // Remove duplicate sampling positions.
-    for (int i = samplingPositions.size() - 1; i > 0; i--) {
-        if (samplingPositions.get(i).equals(
-                samplingPositions.get(i - 1))) {
-            samplingPositions.remove(i);
+        // Add critical and analytical zero-shear positions.
+        samplingPositions.addAll(criticalPositions);
+        samplingPositions.addAll(zeroShearPositions);
+
+        // Generate intermediate sampling positions.
+        for (int i = 0; i < criticalPositions.size() - 1; i++) {
+            double x1 = criticalPositions.get(i);
+            double x2 = criticalPositions.get(i + 1);
+
+            for (int j = 1; j < subdivisions; j++) {
+                double fraction = (double) j / subdivisions;
+                double intermediatePosition = x1 + fraction * (x2 - x1);
+                samplingPositions.add(intermediatePosition);
+            }
         }
-    }
 
-    // Generate diagram points while preserving discontinuities.
-    for (double position : samplingPositions) {
-        double bendingMomentLeft =
-                calculateBendingMoment(position, false);
-        double bendingMomentRight =
-                calculateBendingMoment(position, true);
+        // Sort the sampling positions.
+        Collections.sort(samplingPositions);
 
-        diagramPoints.add(new DiagramPoint(position, bendingMomentLeft));
-
-        if (bendingMomentLeft != bendingMomentRight) {
-            diagramPoints.add(
-                    new DiagramPoint(position, bendingMomentRight));
+        // Remove duplicate sampling positions.
+        for (int i = samplingPositions.size() - 1; i > 0; i--) {
+            if (samplingPositions.get(i).equals(
+                    samplingPositions.get(i - 1))) {
+                samplingPositions.remove(i);
+            }
         }
+
+        // Generate diagram points while preserving discontinuities.
+        for (double position : samplingPositions) {
+            double bendingMomentLeft =
+                    calculateBendingMoment(position, false);
+            double bendingMomentRight =
+                    calculateBendingMoment(position, true);
+
+            diagramPoints.add(new DiagramPoint(position, bendingMomentLeft));
+
+            if (bendingMomentLeft != bendingMomentRight) {
+                diagramPoints.add(
+                        new DiagramPoint(position, bendingMomentRight));
+            }
+        }
+
+        return diagramPoints;
     }
-
-    return diagramPoints;
 }
-}
-
